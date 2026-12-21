@@ -1,0 +1,167 @@
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-latin.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-052F,U+20BD,U+2116}
+:root {
+  --ink:#142e27; --green:#115343; --muted:#52645e; --line:#dce4df;
+  --mist:#e4f1e9; --warm:#fff0dd; --rust:#913f0b;
+  background:#f6f7f3; color:var(--ink); font:100%/1.48 Onest,system-ui,sans-serif;
+}
+* { box-sizing:border-box }
+body,h1,h2,p,dl,dd { margin:0 }
+body { padding-bottom:40px }
+a,button,input,textarea { color:inherit; font:inherit }
+a { text-decoration:none }
+button,input { border:0; background:none }
+button,a,label.tick { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button:focus-visible,a:focus-visible,.tick:has(input:focus-visible),.search:focus-within { outline:3px solid #bf6416; outline-offset:3px }
+button:active,a.card:active { transform:scale(.986) }
+[hidden] { display:none!important }
+svg { flex-shrink:0; display:block }
+.frame { width:min(1120px,92%); margin:auto }
+header { border-bottom:1px solid var(--line); background:white }
+.heading,.brand,nav,nav a,.plain,.primary,.meta,.meta span,.title-line,.recipe-actions,.search,.actions,.filters {
+  display:flex; align-items:center; gap:9px;
+}
+.heading { min-height:84px; justify-content:space-between }
+.brand { font-weight:800; letter-spacing:-.05em; font-size:1.55rem }
+#stamp { color:var(--muted); font-size:.875rem; font-variant-numeric:tabular-nums }
+nav a,.plain,.primary { font-size:.95rem; line-height:1.25; font-weight:600; color:var(--green); padding:12px 17px; border-radius:14px; justify-content:center; min-height:44px }
+nav a[aria-current],.plain { background:var(--mist) }
+nav b { background:var(--green); color:white; border-radius:16px; padding:2px 6px; font-size:.8125rem; line-height:1.22 }
+.primary,.plain[aria-pressed=true] { background:var(--green); color:white }
+button:disabled { opacity:.62; cursor:default }
+main { outline:none; padding-top:32px; overflow-wrap:anywhere }
+h1,h2 { text-wrap:balance; letter-spacing:-.04em; line-height:1.14; font-weight:730 }
+h1 { font-size:clamp(1.7rem,3vw,2.4rem) }
+h1 span { color:var(--muted); font-weight:480 }
+h2 { font-size:1.42rem }
+.title-line,.recipe-actions { justify-content:space-between }
+.days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:22px 0; border:1px solid var(--line); background:white; border-radius:22px; padding:6px }
+.days button { padding:9px 0; border-radius:16px; display:grid; justify-items:center; gap:1px }
+.days span { font-size:.875rem; font-weight:550; color:var(--muted); text-transform:capitalize }
+.days strong { font-size:1.28rem; line-height:1.26; letter-spacing:-.03em; font-weight:680; font-variant-numeric:tabular-nums }
+.days button[aria-current] strong { text-decoration:underline; text-decoration-color:#ec862f; text-underline-offset:4px; text-decoration-thickness:2px }
+.days button[aria-pressed=true] { background:var(--green); color:white }
+.days button[aria-pressed=true] strong { text-decoration:none }
+.days button[aria-pressed=true] span { color:#dcf6e8 }
+.meals { display:grid; grid-template-columns:1.02fr 1fr; gap:20px }
+.other { display:grid; gap:14px; grid-auto-rows:1fr }
+.card,section,dialog,.search { background:white; border:1px solid var(--line); border-radius:22px; box-shadow:0 3px 8px #2b3f3104 }
+.card { display:flex; align-items:stretch; min-width:0; padding:9px; gap:10px; transition:box-shadow .16s, border-color .16s }
+.card img,.recipe img { display:block; object-fit:cover; background:var(--mist); flex-shrink:0 }
+.card img { width:32%; height:auto; aspect-ratio:1.2; min-height:100px; border-radius:15px; align-self:stretch }
+.card-info { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:10px; padding:10px; flex:1; min-width:0 }
+.meta { flex-wrap:wrap; gap:8px 14px; font-size:.895rem; font-weight:550; color:var(--muted); letter-spacing:-.01em }
+.meta svg { width:17px; height:17px }
+.meta span { gap:5px }
+.slot { color:var(--rust); background:var(--warm); font-weight:670; border-radius:9px; padding:4px 9px }
+.card h2 { font-size:clamp(1.12rem,1.88vw,1.4rem); line-height:1.17; letter-spacing:-.033em; text-wrap:pretty }
+.featured { padding:0; gap:0; flex-direction:column; overflow:hidden }
+.featured img { width:100%; min-height:235px; flex:auto; height:0; aspect-ratio:auto; border-radius:0 }
+.featured .card-info { flex:0; padding:22px 25px; gap:12px }
+.featured h2 { font-size:clamp(1.5rem,2.5vw,2rem); letter-spacing:-.045em }
+.open-label { font-weight:620; color:var(--green); font-size:.94rem; border-bottom:1px solid #96beaf }
+.recipe-actions { margin-bottom:22px }
+.recipe { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:28px; align-items:start }
+.intro img { width:100%; height:auto; aspect-ratio:1.68; border-radius:22px; margin-bottom:20px }
+.intro h1 { font-size:clamp(1.6rem,3vw,2.1rem); margin:14px 0 24px }
+section,dialog { padding:24px }
+section h2 { font-size:1.45rem }
+dl,section h2+.tick,.title-line+.tick { margin-top:12px }
+dl div { display:grid; grid-template-columns:1.2fr 1fr; gap:14px; padding:11px 0 }
+dl div+div,.tick+.tick { border-top:1px solid var(--line) }
+dd { font-weight:640; text-align:right }
+.hint,#count { color:var(--muted) }
+.hint { margin:10px 0 16px }
+#count { font-weight:600; white-space:nowrap; font-size:.93rem }
+.tick { position:relative; display:flex; align-items:center; gap:14px; padding:15px 0 }
+.tick input { position:absolute; width:1px; height:1px; opacity:0 }
+.box { flex:0 0 25px; width:25px; height:25px; display:grid; place-items:center; color:transparent; border-radius:9px; border:1.7px solid #8a9e97; background:white }
+.tick input:checked+.box { color:white; background:var(--green); border-color:var(--green) }
+.tick input:checked~span:last-child { color:var(--muted); text-decoration:line-through }
+.step { align-items:flex-start; gap:12px; line-height:1.58 }
+.step b,.product b,aside b,.product small { display:block }
+.step b,.product b { color:var(--green); margin-bottom:3px; font-weight:660 }
+.product b { margin:3px 0 0 }
+.product small { font-size:.94rem; line-height:1.45; color:var(--muted); margin-top:5px }
+aside { padding:16px 18px; border-radius:15px; background:var(--warm); margin-top:6px; color:#5d3415 }
+aside b { margin-bottom:4px; color:var(--rust) }
+.steps button { margin-top:16px }
+.shopping { max-width:700px; margin:auto }
+.shopping section { margin:16px 0; padding-bottom:12px }
+.actions,.filters { flex-wrap:wrap }
+.search { margin:22px 0 14px; padding:12px 18px; border-radius:16px; color:var(--muted) }
+.search input { width:100%; min-width:0; outline:none; color:var(--ink) }
+.search input::placeholder { color:var(--muted) }
+.filters { margin-bottom:20px; gap:6px }
+.filters button { border-radius:24px }
+#results { display:grid; gap:14px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+dialog { width:min(430px,93%); color:var(--ink) }
+dialog::backdrop { background:#06221cb0 }
+textarea { width:100%; min-height:160px; resize:vertical; margin:15px 0; border:1px solid var(--line); border-radius:10px; padding:10px }
+#notice:not(:empty) { position:fixed; z-index:4; bottom:calc(102px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--ink); color:white; padding:11px 18px; border-radius:14px }
+@media(hover:hover) {
+  .card:hover { border-color:#84b09d; box-shadow:0 6px 21px #20372a10 }
+  .plain:hover,nav a:hover,.days button:hover { box-shadow:inset 0 0 0 2px #84b09d }
+}
+@media(max-width:900px) {
+  .frame { width:94% }
+  #stamp { max-width:105px; text-align:right; font-size:.8125rem }
+  .meals,.recipe { gap:14px }
+  .other { gap:10px }
+  .card-info { padding:6px 5px }
+  .meta { gap:7px }
+  .featured .card-info { padding:18px }
+  .card:not(.featured) img { width:30%; aspect-ratio:1/1 }
+  nav a { padding-inline:12px }
+}
+@media(max-width:750px) {
+  body { padding-bottom:calc(102px + env(safe-area-inset-bottom)) }
+  .frame { width:min(92%,575px) }
+  .heading { min-height:70px }
+  .brand { font-size:1.35rem }
+  .brand img { width:38px; height:38px }
+  #stamp { line-height:1.3 }
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:3; justify-content:space-around; gap:0; background:white; border-top:1px solid var(--line); padding:6px 10px calc(5px + env(safe-area-inset-bottom)); box-shadow:0 -4px 25px #202f2407 }
+  nav a { position:relative; flex-direction:column; padding:6px 0; gap:4px; width:31%; font-size:.875rem; color:var(--muted); max-width:140px }
+  nav a[aria-current] { color:var(--green) }
+  nav a svg { width:23px; height:23px }
+  nav b { position:absolute; top:2px; left:calc(50% + 10px); padding:1px 5px; background:#b54110; border:1px solid white; font-size:.75rem }
+  main { padding-top:22px }
+  h1 { font-size:clamp(1.4rem,6.65vw,1.85rem) }
+  .days { padding:4px; gap:2px; margin:15px 0; border-radius:18px }
+  .days button { border-radius:14px; padding:7px 0 }
+  .days strong { font-size:1.13rem }
+  .title-line .plain { padding:8px 11px; font-size:.875rem }
+  .meals,.recipe,#results { display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+  .other { grid-auto-rows:auto; gap:12px }
+  .card { border-radius:19px; gap:9px }
+  .card:not(.featured) img { min-height:98px; max-width:135px; border-radius:13px }
+  .card h2 { font-size:1.08rem }
+  .card-info { gap:8px; padding:4px }
+  .featured { gap:0 }
+  .featured img { height:auto; aspect-ratio:1.93; min-height:0; flex:none }
+  .featured .card-info { padding:15px 17px 18px; gap:9px }
+  .featured h2 { font-size:1.38rem }
+  .open-label { display:none }
+  .slot { padding:3px 7px }
+  .meta { font-size:.875rem; gap:8px 12px }
+  .recipe-actions { margin:-6px 0 14px }
+  .plain { font-size:.89rem; padding:10px 12px; gap:6px }
+  .intro img { margin-bottom:16px }
+  .intro h1 { margin-bottom:18px }
+  section { padding:17px; border-radius:18px }
+  .step { gap:10px }
+  .shopping .actions button { width:100% }
+  .filters { flex-wrap:nowrap; overflow-x:auto; padding:3px; margin-inline:-3px; scrollbar-width:thin }
+  .filters button { flex-shrink:0; min-height:40px }
+  .search { margin-top:16px }
+}
+@media(max-width:360px) {
+  .frame { width:94% }
+  .plain { padding:9px; font-size:.875rem }
+  .meta { gap:6px; font-size:.82rem }
+  .card h2 { font-size:1rem }
+  .featured h2 { font-size:1.23rem }
+  .card img { width:28% }
+  .card-info { padding-right:0 }
+}

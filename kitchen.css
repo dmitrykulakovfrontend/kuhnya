@@ -55,6 +55,10 @@ h2 { font-size:1.42rem }
 .meta span { gap:5px }
 .slot { color:var(--rust); background:var(--warm); font-weight:670; border-radius:9px; padding:4px 9px }
 .card h2 { font-size:clamp(1.12rem,1.88vw,1.4rem); line-height:1.17; letter-spacing:-.033em; text-wrap:pretty }
+.drink { color:var(--muted); line-height:1.35; text-wrap:pretty }
+.drink b { color:var(--green); font-weight:650 }
+.card .drink { font-size:.9rem }
+.intro .drink { margin:-6px 0 16px }
 .featured { padding:0; gap:0; flex-direction:column; overflow:hidden }
 .featured img { width:100%; min-height:235px; flex:auto; height:0; aspect-ratio:auto; border-radius:0 }
 .featured .card-info { flex:0; padding:22px 25px; gap:12px }
@@ -79,6 +83,7 @@ dd { font-weight:640; text-align:right }
 .tick input:checked+.box { color:white; background:var(--green); border-color:var(--green) }
 .tick input:checked~span:last-child { color:var(--muted); text-decoration:line-through }
 .step { align-items:flex-start; gap:12px; line-height:1.58 }
+.product strong { display:block; text-wrap:balance }
 .step b,.product b,aside b,.product small { display:block }
 .step b,.product b { color:var(--green); margin-bottom:3px; font-weight:660 }
 .product b { margin:3px 0 0 }

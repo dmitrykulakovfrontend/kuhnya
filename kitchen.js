@@ -69,6 +69,9 @@ function renderNav(section) {
   nav.innerHTML = sections.map(([id, label, glyph]) => `<a href="#${id}" ${section === id ? 'aria-current="page"' : ''}>
     ${icon(glyph)}${label}${id === 'shopping' && remaining().length ? `<b>${remaining().length}</b>` : ''}</a>`).join('');
 }
+function drinkLine(meal) {
+  return meal.drink?.trim() ? `<p class="drink"><b>Напиток</b> · ${esc(meal.drink)}</p>` : '';
+}
 function card(meal, featured = false) {
   return `<a class="card ${featured ? 'featured' : ''}" href="#recipe/${encodeURIComponent(meal.id)}">
     <img alt="" src="${esc(meal.photo)}" ${featured ? 'fetchpriority="high"' : 'loading="lazy"'} width="400" height="300">
@@ -76,6 +79,7 @@ function card(meal, featured = false) {
       <div class="meta"><span class="slot">${icon(slotIcon[meal.slot])}${esc(meal.slot)}</span>
         <span>${icon('time')}${meal.minutes} мин</span></div>
       <h2>${esc(meal.title)}</h2>
+      ${drinkLine(meal)}
       ${featured ? '<span class="open-label">Открыть рецепт</span>' : ''}
     </div>
   </a>`;
@@ -135,6 +139,7 @@ function detail(meal) {
         <div class="meta"><span class="slot">${icon(slotIcon[meal.slot])}${esc(meal.slot)}</span>
           <span>${icon('calendar')}${shortDate(meal.date)}</span><span>${icon('time')}${meal.minutes} мин</span></div>
         <h1>${esc(meal.title)}</h1>
+        ${drinkLine(meal)}
         <section><h2>На одну порцию</h2>
           <dl>${meal.ingredients.map(([name, qty]) => `<div><dt>${esc(name)}</dt><dd>${esc(qty)}</dd></div>`).join('')}</dl>
           ${meal.optional ? `<p class="hint">${meal.optional.startsWith('Без ') ? 'Можно приготовить ' : 'По желанию добавить '}${esc(meal.optional[0].toLowerCase() + meal.optional.slice(1))}.</p>` : ''}

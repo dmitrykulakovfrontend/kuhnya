@@ -59,8 +59,30 @@ async function copy(text) {
   }
 }
 
-function shoppingKey(item) {
-  return [data.updatedAt, item.id, item.qty].join('/');
+// A change to another recipe must not clear the shopping list.
+const listKey = () => 'list/' + data.days[0].date;
+const shoppingKey = item => [listKey(), item.id, item.qty].join('/');
+const checkKey = text => [listKey(), 'check', text].join('/');
+
+function restoreChecklist() {
+  const active = [...data.shopping.map(shoppingKey), ...data.checks.map(checkKey)];
+  const prefix = 'kitchen:';
+  try {
+    // Older releases keyed marks by publication time. Migrate matching
+    // items once and never borrow marks from a different week's list.
+    for (const storageKey of Object.keys(localStorage)) {
+      if (!storageKey.startsWith(prefix)) continue;
+      const current = storageKey.slice(prefix.length);
+      if (current.startsWith(listKey() + '/') && !active.includes(current)) mark(current, false);
+      const old = /^(\d{4}-\d\d-\d\dT[\d:.]+Z)(\/.*)$/.exec(current);
+      if (!old || old[1] > data.updatedAt) continue;
+      const date = new Date(old[1]).toLocaleDateString('sv-SE', { timeZone: 'Europe/Moscow' });
+      if (old[1] !== data.updatedAt && !data.days.some(d => d.date === date)) continue;
+      const key = listKey() + old[2];
+      if (active.includes(key) && localStorage.getItem(storageKey) === '1') mark(key, true);
+      localStorage.removeItem(storageKey);
+    }
+  } catch { /* Local storage may be disabled. */ }
 }
 function remaining() {
   return data.shopping.filter(item => !checked(shoppingKey(item)));
@@ -160,7 +182,7 @@ function shopping() {
     <section><div class="title-line"><h2>Купить</h2><span id="count"></span></div>
       ${data.shopping.map(item => tick(shoppingKey(item), `<strong>${esc(item.name)}</strong><b>${esc(item.qty)}</b>${item.note ? `<small>${esc(item.note)}</small>` : ''}`, 'product')).join('') || '<p>По меню всё есть.</p>'}
     </section>
-    ${data.checks.length ? `<section><h2>Проверить дома</h2>${data.checks.map(text => tick(data.updatedAt + '/check/' + text, esc(text))).join('')}</section>` : ''}
+    ${data.checks.length ? `<section><h2>Проверить дома</h2>${data.checks.map(text => tick(checkKey(text), esc(text))).join('')}</section>` : ''}
     <div class="actions"><button class="primary" data-list>${icon('copy')}Скопировать список</button>
       <button class="plain" data-reset>Сбросить отметки</button></div></div>`;
   progress();
@@ -179,23 +201,32 @@ function progress() {
 }
 function copyList() {
   const lines = remaining().map(item => item.name + ' · ' + item.qty + (item.note ? ' (' + item.note + ')' : ''));
-  const checks = data.checks.filter(text => !checked(data.updatedAt + '/check/' + text));
+  const checks = data.checks.filter(text => !checked(checkKey(text)));
   if (checks.length) lines.push('Проверить дома', ...checks);
   copy(lines.join('\n'));
 }
 
-function route() {
-  document.getElementById('notice').textContent = '';
+function route(previous) {
+  const y = previous ? scrollY : history.state?.scroll || 0;
+  if (!previous) document.getElementById('notice').textContent = '';
   const [section, rid] = location.hash.slice(1).split('/');
   const meal = section === 'recipe' && recipes.find(m => encodeURIComponent(m.id) === rid);
-  document.title = 'Что поесть';
   renderNav(meal ? history.state?.from || 'menu' : section === 'recipes' || section === 'shopping' ? section : 'menu');
+  if (previous) {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    if (section === 'shopping') {
+      if (previous.days[0].date === data.days[0].date && previous.days.at(-1).date === data.days.at(-1).date
+        && same(previous.shopping, data.shopping) && same(previous.checks, data.checks)) return;
+    } else if (same(previous.days, data.days)) return;
+  }
+  document.title = 'Что поесть';
   if (meal) detail(meal);
+  else if (previous && section === 'recipes' && root.querySelector('#results')) results();
   else if (section === 'recipes') cookbook();
   else if (section === 'shopping') shopping();
   else menu();
-  root.focus({ preventScroll: true });
-  window.scrollTo(0, history.state?.scroll || 0);
+  if (!previous) root.focus({ preventScroll: true });
+  window.scrollTo(0, y);
 }
 
 root.addEventListener('change', event => {
@@ -237,24 +268,45 @@ root.addEventListener('click', event => {
   } else if ('reload' in d) location.reload();
 });
 
-async function start() {
+let loading = false;
+async function refresh() {
+  if (loading || document.hidden && data) return;
+  loading = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    const response = await fetch('menu.json', { cache: 'no-store' });
+    const response = await fetch('menu.json?t=' + Date.now(), { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error();
-    data = await response.json();
-    recipes = data.days.flatMap(d => d.meals.map(m => ({ ...m, date: d.date })));
-    selected = data.days.find(d => d.date === localDay())?.date || data.days.at(-1).date;
+    const next = await response.json();
+    if (!next.days?.length || !Array.isArray(next.shopping) || !Array.isArray(next.checks)
+      || !Number.isFinite(Date.parse(next.updatedAt))) throw new Error();
+    // Offline fallback can return an older version while a new cache installs.
+    if (data && next.updatedAt <= data.updatedAt) return;
+    const previous = data;
+    recipes = next.days.flatMap(d => d.meals.map(m => ({ ...m, date: d.date })));
+    data = next;
+    restoreChecklist();
+    if (!data.days.some(d => d.date === selected)) {
+      selected = data.days.find(d => d.date === localDay())?.date || data.days.at(-1).date;
+    }
     const updated = new Date(data.updatedAt).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' });
     document.getElementById('stamp').textContent = 'Обновлено ' + updated;
-    history.scrollRestoration = 'manual';
-    window.addEventListener('popstate', route);
-    route();
+    route(previous);
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(data.updatedAt), { scope: './' })
         .catch(() => { /* Keep the online menu available when storage is disabled. */ });
     }
   } catch {
-    root.innerHTML = '<p>Не удалось загрузить меню. Проверь подключение к интернету.</p><button data-reload class="primary">Повторить</button>';
+    if (!data) root.innerHTML = '<p>Не удалось загрузить меню. Проверь подключение к интернету.</p><button data-reload class="primary">Повторить</button>';
+  } finally {
+    clearTimeout(timer);
+    loading = false;
   }
 }
-start();
+history.scrollRestoration = 'manual';
+window.addEventListener('popstate', () => { if (data) route(); });
+window.addEventListener('focus', refresh);
+window.addEventListener('online', refresh);
+document.addEventListener('visibilitychange', refresh);
+setInterval(refresh, 60000);
+refresh();

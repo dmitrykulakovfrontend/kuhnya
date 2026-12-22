@@ -10,7 +10,7 @@ const shell = ['', 'index.html', 'pot.svg', 'kitchen.css', 'kitchen.js',
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const menuURL = here('menu.json');
-  const response = await fetch(menuURL, { cache: 'no-store' });
+  const response = await fetch(menuURL + '?v=' + encodeURIComponent(version), { cache: 'no-store' });
   if (!response.ok) throw new Error('Меню недоступно');
   const menu = await response.clone().json();
   if (menu.updatedAt !== version) throw new Error('Версия меню изменилась');
@@ -18,7 +18,8 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   const files = shell.concat(photos.filter((file, i) =>
     /^photos\/[a-z0-9-]+\.webp$/.test(file) && photos.indexOf(file) === i));
   const cache = await caches.open(name);
-  await cache.addAll(files.map(path => new Request(here(path), { cache: 'reload' })));
+  // Ask the server to revalidate unchanged photos rather than downloading them all again.
+  await cache.addAll(files.map(path => new Request(here(path), { cache: 'no-cache' })));
   await cache.put(menuURL, response);
   await self.skipWaiting();
 })()));

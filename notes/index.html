@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f3">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ppng.io; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Заметки · Что поесть</title>
+  <link rel="icon" href="../pot.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../pot.svg" alt="" width="38" height="38">Что поесть</div>
+    <span class="private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Личное</span>
+  </header>
+  <main>
+    <noscript>Для заметок включи JavaScript в браузере.</noscript>
+    <p id="notice" role="alert" hidden></p>
+    <p id="offline" role="status" hidden>Открытие без интернета недоступно в этом браузере.</p>
+    <section id="pairing" hidden>
+      <div class="card">
+        <svg class="illustration" aria-hidden="true" viewBox="0 0 174 106">
+          <path fill="#e4f1e9" stroke="none" d="M15 68C1 26 63 0 110 9c63 11 67 86 8 90C65 103 25 99 15 68Z"/>
+          <g stroke-width="3">
+            <rect x="28" y="21" width="102" height="59" rx="7" fill="#fff"/>
+            <path d="M18 78h121l-4 7H23Z" fill="#ffb25f"/>
+            <path d="M60 49h32v6a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8Zm-4 2h4m32 0h4m-37-6 33-4m-19 1c-1-6 6-7 7-1"/>
+            <path stroke="#d17828" d="M65 39c3-4-3-5 0-9m20 6c3-4-3-5 0-9"/>
+            <rect x="114" y="35" width="36" height="62" rx="6" fill="#fff"/>
+            <path d="M127 41h10m-9 49h8m-12-24 6 6 10-13"/>
+          </g>
+        </svg>
+        <h1>Заметки с телефона</h1>
+        <p>Пиши, что съел или что закончилось. Заметки попадут во входящие на компьютере.</p>
+        <form id="pair">
+          <p>На компьютере открой <b>«Что поесть» → «Заметки с телефона»</b> и нажми <b>«Подключить телефон»</b>.</p>
+          <label for="code">Код с компьютера</label>
+          <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="0000 0000" required>
+          <button class="primary" id="connect" disabled>Подключить</button>
+        </form>
+        <div id="waiting" hidden>
+          <p role="status" id="prompt"></p>
+          <strong id="check"></strong>
+          <button type="button" class="link" id="cancel">Отменить</button>
+        </div>
+      </div>
+    </section>
+    <section id="notes" hidden>
+      <h1>Быстрая заметка</h1>
+      <form class="card" id="compose">
+        <div class="types" role="group" aria-label="Что записать">
+          <button type="button" data-kind="ate" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5c0 3 6 3 6 0V3m-3 0v5m0 2v11m11 0V3c-3 2-4 6-4 10h4"/></svg>Я поел
+          </button>
+          <button type="button" data-kind="out" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 12H5Zm3 0 4-6m8 6-4-6M9 15h6"/></svg>Закончилось
+          </button>
+          <button type="button" data-kind="other" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h8m5-2 3 3-10 10-4 1 1-4Z"/></svg>Другое
+          </button>
+        </div>
+        <div class="paper">
+          <textarea id="text" aria-label="Текст заметки" rows="3" maxlength="500" required></textarea>
+          <div class="meta"><span id="saved"></span><span id="count"></span></div>
+        </div>
+        <div class="when">
+          <div class="days" role="group" aria-label="Когда">
+            <button type="button" data-day="0" aria-pressed="true">Сегодня</button>
+            <button type="button" data-day="1" aria-pressed="false">Вчера</button>
+          </div>
+          <input type="time" required id="time" aria-label="Время">
+        </div>
+        <button id="send" class="primary" disabled>Отправить
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-7 18-3-8Zm8 3 10-10"/></svg>
+        </button>
+      </form>
+      <div class="row"><h2>На этом телефоне</h2><button class="link" id="refresh">Проверить</button></div>
+      <p role="status" id="status"></p>
+      <div id="history"></div>
+      <p class="hint">Брок увидит заметки при следующем обращении. До обработки дневник и остатки не меняются.</p>
+      <button class="link" id="disconnect">Отключить телефон</button>
+    </section>
+  </main>
+</body>
+</html>
